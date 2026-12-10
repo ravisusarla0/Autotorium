@@ -60,6 +60,13 @@ Autotorium-main/
 
 Prerequisites & Environment Setup
 
+## Tech Stack & Tooling
+- **Web Frontend (`web/`):** React 18, Vite 6, JSX, and CSS — initially prototyped using **Base44** and refined in VS Code with GitHub Copilot before deployment to Vercel (`autotorium.vercel.app`).
+- **Desktop Client (`src/`):** Java 23 & JavaFX 21 (built with Apache Maven) implementing the same 3-tier MVC + DAO architecture.
+- **Database Schema (`database_schema.sql`):** 3NF relational schema covering `Vehicles`, `PartCategories`, `Parts`, and `Compatibility`.
+
+> **Note for Reviewers:** Because Base44 exports standard React + Vite source code, no Base44 CLI, account, or external plugin is required to run the `web/` application locally—only **Node.js (v18+)** and `npm`.
+
 Before running the system, ensure the following platforms and tools are installed on your machine:
 
 1. Web Application Prerequisites (web/)
