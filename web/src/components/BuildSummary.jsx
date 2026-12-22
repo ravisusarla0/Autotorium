@@ -137,7 +137,8 @@ export default function BuildSummary({
             <span className="total-label">Live cost</span>
             <span className="total-sub">USD · taxes excluded</span>
           </div>
-          <strong className="total-amount" data-testid="total-price">{usd(total)}</strong>
+          {/* keyed on the amount so the odometer re-rolls on every price change */}
+          <strong className="total-amount" key={total} data-testid="total-price">{usd(total)}</strong>
         </div>
 
         <div className="save-block">

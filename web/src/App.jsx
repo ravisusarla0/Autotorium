@@ -70,6 +70,12 @@ export default function App() {
     [selectedPartIds],
   )
 
+  // Latest exterior paint upgrade — tints the hero stage ambient glow
+  const paintSwatch = useMemo(() => {
+    const paints = selectedParts.filter((part) => part.swatch)
+    return paints.length > 0 ? paints[paints.length - 1].swatch : null
+  }, [selectedParts])
+
   // Calculate live total price (vehicle base price + sum of selected part modifiers)
   const total = useMemo(
     () =>
@@ -412,7 +418,11 @@ export default function App() {
           />
         ) : (
           <>
-            <Hero vehicle={activeVehicle} onStart={() => scrollToSection('configurator')} />
+            <Hero
+              vehicle={activeVehicle}
+              paintSwatch={paintSwatch}
+              onStart={() => scrollToSection('configurator')}
+            />
 
             <div className="trust-strip">
               <div className="trust-inner">

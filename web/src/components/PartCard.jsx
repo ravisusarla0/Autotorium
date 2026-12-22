@@ -22,17 +22,20 @@ export default function PartCard({ part, categoryName, selected, onToggle, disab
         <span className="part-icon" aria-hidden="true">
           <CategoryIcon categoryId={part.categoryId} />
         </span>
-        <span className="part-check" aria-hidden="true">
-          <svg viewBox="0 0 12 12" width="12" height="12">
-            <path
-              d="M2.4 6.3 5 8.9 9.7 3.4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+        <span className="part-flags">
+          {selected && <span className="part-badge">Installed</span>}
+          <span className="part-check" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="12" height="12">
+              <path
+                d="M2.4 6.3 5 8.9 9.7 3.4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
         </span>
       </span>
 

@@ -2,8 +2,10 @@ import VehiclePhoto from './VehiclePhoto'
 import { CATEGORIES, PARTS, VEHICLES, getCompatibleParts } from '../data/catalog'
 import { usd } from '../lib/format'
 
-export default function Hero({ vehicle, onStart }) {
+export default function Hero({ vehicle, paintSwatch = null, onStart }) {
   const compatibleCount = getCompatibleParts(vehicle.id).length
+  // Ambient stage glow follows the selected exterior paint, else the chassis accent
+  const stageTint = paintSwatch || vehicle.accent || '#ff5a1f'
 
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
@@ -52,7 +54,11 @@ export default function Hero({ vehicle, onStart }) {
         </dl>
       </div>
 
-      <div className="hero-visual" aria-label={`${vehicle.name} showcase`}>
+      <div
+        className="hero-visual"
+        style={{ '--stage-tint': stageTint }}
+        aria-label={`${vehicle.name} showcase`}
+      >
         <div className="hero-visual-grid" aria-hidden="true" />
         <div className="hero-glow" aria-hidden="true" />
 
@@ -61,7 +67,9 @@ export default function Hero({ vehicle, onStart }) {
             <span className="pulse-dot" aria-hidden="true" />
             Lift 01 // live
           </span>
-          <span className="hud-meta">{vehicle.code} · {vehicle.type}</span>
+          <span className="hud-pill" data-hud="spec">
+            {vehicle.type} · {vehicle.drivetrain}
+          </span>
         </div>
 
         <div className="hero-photo">
@@ -76,14 +84,9 @@ export default function Hero({ vehicle, onStart }) {
           <div className="hero-hud-price">
             <span className="hud-label">Sticker</span>
             <strong>{usd(vehicle.basePrice)}</strong>
-            <span className="hud-sub">{compatibleCount} verified parts</span>
+            <span className="hud-sub">{vehicle.code} · {compatibleCount} verified parts</span>
           </div>
         </div>
-
-        <span className="hero-corner hero-corner--tl" aria-hidden="true" />
-        <span className="hero-corner hero-corner--tr" aria-hidden="true" />
-        <span className="hero-corner hero-corner--bl" aria-hidden="true" />
-        <span className="hero-corner hero-corner--br" aria-hidden="true" />
       </div>
     </section>
   )
