@@ -35,6 +35,8 @@ export const VEHICLES = [
     photo: WM('1/13/Nissan_Skyline_GT-R_%28R34%2C_2001%29_%2852573871385%29.jpg/1920px-Nissan_Skyline_GT-R_%28R34%2C_2001%29_%2852573871385%29.jpg'),
     photoFallback: WM('b/be/2001_Nissan_Skyline_GT-R_V-Spec_II_R34_%2856664%29.jpg/1920px-2001_Nissan_Skyline_GT-R_V-Spec_II_R34_%2856664%29.jpg'),
     code: 'R34',
+    accent: '#4f7dff',
+    drivetrain: 'AWD',
   },
   {
     id: 2,
@@ -45,6 +47,8 @@ export const VEHICLES = [
     photo: WM('b/bc/1996_Toyota_Supra_A80_%28front%29.jpg/1920px-1996_Toyota_Supra_A80_%28front%29.jpg'),
     photoFallback: WM('1/14/TOYOTA_SUPRA_%28A80%29_HONG_KONG_%282%29.jpg/1920px-TOYOTA_SUPRA_%28A80%29_HONG_KONG_%282%29.jpg'),
     code: 'A80',
+    accent: '#ff4d2e',
+    drivetrain: 'RWD',
   },
   {
     id: 3,
@@ -55,6 +59,8 @@ export const VEHICLES = [
     photo: WM('8/82/1997_Honda_Civic_Type_R_EK9.jpg/1920px-1997_Honda_Civic_Type_R_EK9.jpg'),
     photoFallback: WM('2/22/Honda_Civic_Type_R_EK9_white_%282%29.jpg/1920px-Honda_Civic_Type_R_EK9_white_%282%29.jpg'),
     code: 'EK9',
+    accent: '#ffd166',
+    drivetrain: 'FWD',
   },
   {
     id: 4,
@@ -65,6 +71,8 @@ export const VEHICLES = [
     photo: WM('a/ac/Subaru_IMPREZA_WRX_Type_R_STi_Version_%28GC8%29_front.JPG/1920px-Subaru_IMPREZA_WRX_Type_R_STi_Version_%28GC8%29_front.JPG'),
     photoFallback: WM('1/13/Tuned_Subaru_Impreza_WRX_STi_%28GC8%29_at_night_front.JPG/1920px-Tuned_Subaru_Impreza_WRX_STi_%28GC8%29_at_night_front.JPG'),
     code: 'GC8',
+    accent: '#2f6bff',
+    drivetrain: 'AWD',
   },
   {
     id: 5,
@@ -75,6 +83,8 @@ export const VEHICLES = [
     photo: WM('2/2a/Mazda_RX-7_Spirit_R_%28FD3S%29_%28front_three-quarter_view%29_at_Mazda_Museum.jpg/1920px-Mazda_RX-7_Spirit_R_%28FD3S%29_%28front_three-quarter_view%29_at_Mazda_Museum.jpg'),
     photoFallback: WM('c/cc/Mazda_RX-7_FD3S%2C_front_right%2C_05-05-2024.jpg/1920px-Mazda_RX-7_FD3S%2C_front_right%2C_05-05-2024.jpg'),
     code: 'FD3S',
+    accent: '#e2361f',
+    drivetrain: 'RWD',
   },
   {
     id: 6,
@@ -85,6 +95,8 @@ export const VEHICLES = [
     photo: WM('b/bc/2005_Mitsubishi_Lancer_Evolution_IX_BS_O24.jpg/1920px-2005_Mitsubishi_Lancer_Evolution_IX_BS_O24.jpg'),
     photoFallback: WM('8/89/2005_Mitsubishi_Lancer_Evolution_IX_FQ-340.jpg/1920px-2005_Mitsubishi_Lancer_Evolution_IX_FQ-340.jpg'),
     code: 'CT9A',
+    accent: '#ff3b30',
+    drivetrain: 'AWD',
   },
   {
     id: 7,
@@ -95,6 +107,8 @@ export const VEHICLES = [
     photo: WM('b/b3/2001_Nissan_Silvia_S15.jpg/1920px-2001_Nissan_Silvia_S15.jpg'),
     photoFallback: WM('f/fc/Moscow%2C_Nissan_Silvia_%28S15%29_spec-R%2C_May_2026_01.jpg/1920px-Moscow%2C_Nissan_Silvia_%28S15%29_spec-R%2C_May_2026_01.jpg'),
     code: 'S15',
+    accent: '#a78bfa',
+    drivetrain: 'RWD',
   },
   {
     id: 8,
@@ -105,6 +119,8 @@ export const VEHICLES = [
     photo: WM('e/eb/1991_Honda_NSX_%28NA1%29_Coupe.jpg/1920px-1991_Honda_NSX_%28NA1%29_Coupe.jpg'),
     photoFallback: WM('1/14/Honda_E-NA1_NSX_%2822022010324%29.jpg/1920px-Honda_E-NA1_NSX_%2822022010324%29.jpg'),
     code: 'NA1',
+    accent: '#ff4d4d',
+    drivetrain: 'RWD',
   },
   {
     id: 9,
@@ -115,6 +131,8 @@ export const VEHICLES = [
     photo: WM('6/69/Toyota_Sprinter_Trueno_AE86_2_door.jpg/1920px-Toyota_Sprinter_Trueno_AE86_2_door.jpg'),
     photoFallback: WM('2/28/Toyota_E-AE86_Sprinter_Trueno_GT_APEX_%2822010314081%29.jpg/1920px-Toyota_E-AE86_Sprinter_Trueno_GT_APEX_%2822010314081%29.jpg'),
     code: 'AE86',
+    accent: '#dfe3e8',
+    drivetrain: 'RWD',
   },
   {
     id: 10,
@@ -125,6 +143,8 @@ export const VEHICLES = [
     photo: WM('9/90/Honda_S2000_AP2_Grand_Prix_White_front_left.jpg/1920px-Honda_S2000_AP2_Grand_Prix_White_front_left.jpg'),
     photoFallback: WM('8/82/Honda_S2000_AP2_%28Bahrain%29.jpg/1920px-Honda_S2000_AP2_%28Bahrain%29.jpg'),
     code: 'AP2',
+    accent: '#ffc94d',
+    drivetrain: 'RWD',
   },
   {
     id: 11,
@@ -135,6 +155,8 @@ export const VEHICLES = [
     photo: WM('f/f1/Nissan_350Z_Premium_Pack_sunset_orange%2C_2003%2C_view_front_right.jpg/1920px-Nissan_350Z_Premium_Pack_sunset_orange%2C_2003%2C_view_front_right.jpg'),
     photoFallback: WM('0/06/2003_Nissan_350Z_%28Z33%29_Track_coupe_%2819471835428%29.jpg/1920px-2003_Nissan_350Z_%28Z33%29_Track_coupe_%2819471835428%29.jpg'),
     code: 'Z33',
+    accent: '#ff7a1a',
+    drivetrain: 'RWD',
   },
   {
     id: 12,
@@ -145,6 +167,8 @@ export const VEHICLES = [
     photo: WM('3/33/2011_Lexus_LFA_Front.jpg/1920px-2011_Lexus_LFA_Front.jpg'),
     photoFallback: WM('6/62/2011_Lexus_LFA_Low.jpg/1920px-2011_Lexus_LFA_Low.jpg'),
     code: 'LFA',
+    accent: '#e6e9ef',
+    drivetrain: 'RWD',
   },
 ]
 
