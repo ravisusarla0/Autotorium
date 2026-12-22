@@ -2,7 +2,13 @@ import VehiclePhoto from './VehiclePhoto'
 import { CATEGORIES, PARTS, VEHICLES, getCompatibleParts } from '../data/catalog'
 import { usd } from '../lib/format'
 
-export default function Hero({ vehicle, paintSwatch = null, onStart }) {
+export default function Hero({
+  vehicle,
+  paintSwatch = null,
+  onStart,
+  ticketStatus = 'No ticket // bay open',
+  ticketTone = 'idle',
+}) {
   const compatibleCount = getCompatibleParts(vehicle.id).length
   // Ambient stage glow follows the selected exterior paint, else the chassis accent
   const stageTint = paintSwatch || vehicle.accent || '#ff5a1f'
@@ -62,10 +68,17 @@ export default function Hero({ vehicle, paintSwatch = null, onStart }) {
         <div className="hero-visual-grid" aria-hidden="true" />
         <div className="hero-glow" aria-hidden="true" />
 
+        <div className="hero-frame" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+
         <div className="hero-hud hero-hud--top">
           <span className="hud-tag">
             <span className="pulse-dot" aria-hidden="true" />
-            Lift 01 // live
+            Bay 01 // active
           </span>
           <span className="hud-pill" data-hud="spec">
             {vehicle.type} · {vehicle.drivetrain}
@@ -78,6 +91,7 @@ export default function Hero({ vehicle, paintSwatch = null, onStart }) {
 
         <div className="hero-hud hero-hud--bottom">
           <div className="hero-hud-car">
+            <span className={`hud-status hud-status--${ticketTone}`}>{ticketStatus}</span>
             <span className="hud-label">On the lift</span>
             <strong>{vehicle.name}</strong>
           </div>

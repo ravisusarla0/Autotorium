@@ -95,6 +95,14 @@ export default function App() {
   const queuedTicket = activeTicket?.status === TICKET_STATUS.PENDING ? activeTicket : null
   const isLocked = Boolean(activeTicket && isLockedTicketStatus(activeTicket.status))
 
+  // Hero HUD pill: live status of the shop-floor ticket linked to the loaded build
+  const heroTicket = activeTicket
+    ? {
+        status: `Ticket #${activeTicket.id} // ${isLocked ? 'in the bay' : 'queued'}`,
+        tone: isLocked ? 'locked' : 'queued',
+      }
+    : { status: 'No ticket // bay open', tone: 'idle' }
+
   // Auto-dismiss status toast notifications after 3 seconds
   useEffect(() => {
     if (!toast) return undefined
@@ -422,6 +430,8 @@ export default function App() {
               vehicle={activeVehicle}
               paintSwatch={paintSwatch}
               onStart={() => scrollToSection('configurator')}
+              ticketStatus={heroTicket.status}
+              ticketTone={heroTicket.tone}
             />
 
             <div className="trust-strip">

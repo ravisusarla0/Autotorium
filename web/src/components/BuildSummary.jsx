@@ -191,7 +191,7 @@ export default function BuildSummary({
             maxLength={40}
           />
           <button
-            className="btn btn-ghost save-btn"
+            className="btn btn-primary save-btn"
             type="button"
             disabled={locked}
             onClick={onSubmitTicket}
