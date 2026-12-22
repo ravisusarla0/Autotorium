@@ -28,6 +28,18 @@ const ICONS = {
       <path d="M9.5 8.5h5" />
     </>
   ),
+  sfxOn: (
+    <>
+      <path d="M4 9.5h3.6L12 5.6v12.8L7.6 14.5H4z" />
+      <path d="M15.6 8.6a4.6 4.6 0 0 1 0 6.8M18.4 5.8a8.2 8.2 0 0 1 0 12.4" />
+    </>
+  ),
+  sfxOff: (
+    <>
+      <path d="M4 9.5h3.6L12 5.6v12.8L7.6 14.5H4z" />
+      <path d="M16 9.6l4.4 4.8M20.4 9.6L16 14.4" />
+    </>
+  ),
 }
 
 // Reusable wrapper for rendering consistent 16x16 navigation icons
@@ -58,6 +70,8 @@ export default function Navbar({
   onToggleTechnician,
   onNavigate,
   onOpenSaved,
+  sfxMuted = false,
+  onToggleSfx,
 }) {
   return (
     <header className="nav">
@@ -111,6 +125,20 @@ export default function Navbar({
               </button>
             )}
           </nav>
+
+          {/* Mechanical + UI sound toggle, persisted in localStorage */}
+          <button
+            className={`nav-sfx${sfxMuted ? ' is-off' : ''}`}
+            type="button"
+            aria-pressed={!sfxMuted}
+            onClick={onToggleSfx}
+            aria-label={sfxMuted ? 'Enable sound effects' : 'Mute sound effects'}
+            data-testid="sfx-toggle"
+          >
+            <NavIcon name={sfxMuted ? 'sfxOff' : 'sfxOn'} />
+            <span className="nav-text">SFX</span>
+            <span className="nav-sfx-state" aria-hidden="true">{sfxMuted ? 'OFF' : 'ON'}</span>
+          </button>
 
           {/* Role-switcher toggle between Customer View (OFF) and Technician Bay Board (ON) */}
           <button

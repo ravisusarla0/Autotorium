@@ -19,6 +19,8 @@ import {
   isPartCompatible,
 } from './data/catalog'
 import { makeId } from './lib/format'
+import useClickFx from './hooks/useClickFx'
+import { useSoundEffects } from './utils/soundEffects'
 
 const DEFAULT_VEHICLE_ID = VEHICLES[0].id
 
@@ -44,6 +46,12 @@ export default function App() {
   const [toast, setToast] = useState(null)
   const [technicianMode, setTechnicianMode] = useState(false) // false = Customer View, true = Technician View
   const [customerName, setCustomerName] = useState('')
+
+  // Cockpit SFX: synthesized bay-lock + UI sounds, mute state persisted in localStorage.
+  // useClickFx adds the neon glitch flash and the UI chirp to every interactive click.
+  const { muted: sfxMuted, toggleMuted: toggleSfx, playUiClick, playBayLock } =
+    useSoundEffects()
+  useClickFx()
 
   // Saved garage builds and the single shared shop-floor ticket store
   const { builds, addBuild, updateBuild, removeBuild } = useSavedBuilds()
@@ -157,6 +165,9 @@ export default function App() {
       if (isLocked) return
       if (!VEHICLES.some((vehicle) => vehicle.id === vehicleId)) return
 
+      // Rolling a chassis onto the stage: hydraulic bay-lock
+      playBayLock()
+
       setActiveVehicleId(vehicleId)
       setSelectedPartIds((previous) =>
         previous.filter((partId) => isPartCompatible(vehicleId, partId)),
@@ -165,7 +176,7 @@ export default function App() {
 
       if (scroll) scrollToSection('configurator')
     },
-    [isLocked, scrollToSection],
+    [isLocked, playBayLock, scrollToSection],
   )
 
   // Toggle a compatible part on or off in the current build
@@ -359,6 +370,9 @@ export default function App() {
         return
       }
 
+      // Loading a saved build rolls it back onto the bay stage
+      playBayLock()
+
       const buildId = build.buildId ?? build.id
       const ticket = findTicketForBuild(tickets, buildId)
 
@@ -379,7 +393,7 @@ export default function App() {
         notify(`${build.name} loaded into workbench`)
       }
     },
-    [notify, scrollToSection, tickets],
+    [notify, playBayLock, scrollToSection, tickets],
   )
 
   const handleDelete = useCallback(
@@ -402,6 +416,22 @@ export default function App() {
     scrollToSection('configurator')
   }, [scrollToSection])
 
+  // A queued ticket moving into "2. In the Bay" rolls a car onto the lift
+  const handleAdvanceTicket = useCallback(
+    (ticketId) => {
+      const ticket = tickets.find((item) => item.id === ticketId)
+      advanceTicket(ticketId)
+      if (ticket?.status === TICKET_STATUS.PENDING) playBayLock()
+    },
+    [advanceTicket, playBayLock, tickets],
+  )
+
+  // Mute toggle — chirp once when sound comes back on so it is audible again
+  const handleToggleSfx = useCallback(() => {
+    const nextMuted = toggleSfx()
+    if (!nextMuted) playUiClick()
+  }, [playUiClick, toggleSfx])
+
   return (
     <div className="app">
       <Navbar
@@ -411,6 +441,8 @@ export default function App() {
         onToggleTechnician={handleToggleTechnician}
         onNavigate={scrollToSection}
         onOpenSaved={() => setDrawerOpen(true)}
+        sfxMuted={sfxMuted}
+        onToggleSfx={handleToggleSfx}
       />
 
       <main>
@@ -420,7 +452,7 @@ export default function App() {
             tickets={tickets}
             technicianMode={technicianMode}
             onToggleTechnician={handleToggleTechnician}
-            onAdvance={advanceTicket}
+            onAdvance={handleAdvanceTicket}
             onRemove={removeTicket}
             onClearCompleted={clearCompletedTickets}
           />
@@ -475,7 +507,7 @@ export default function App() {
               tickets={tickets}
               technicianMode={false}
               onToggleTechnician={handleToggleTechnician}
-              onAdvance={advanceTicket}
+              onAdvance={handleAdvanceTicket}
               onRemove={removeTicket}
               onClearCompleted={clearCompletedTickets}
             />
