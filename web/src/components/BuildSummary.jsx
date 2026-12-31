@@ -35,7 +35,11 @@ export default function BuildSummary({
 
       <div className="summary-body">
         <div className="summary-car">
-          <CarStage3D vehicle={vehicle} activePaintHex={activePaintHex}>
+          <CarStage3D
+            vehicle={vehicle}
+            activePaintHex={activePaintHex}
+            selectedParts={selectedParts}
+          >
             {(activePaint || activeWheel) && (
               <div className="photo-overlays">
                 {activePaint && (

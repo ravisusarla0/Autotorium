@@ -1974,7 +1974,7 @@ svg {
 }
 
 /* --------------------------------------------------------------------------
-   3D vehicle stage — model-viewer bay + cursor-tilt fallback
+   3D vehicle stage — interactive Three.js 360° bay
    -------------------------------------------------------------------------- */
 
 .stage3d {
@@ -2002,39 +2002,6 @@ svg {
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
   box-shadow: 0 0 26px 6px rgba(0, 240, 255, 0.3);
-  pointer-events: none;
-}
-
-/* synthwave floor grid */
-.stage3d-grid {
-  position: absolute;
-  inset: 42% -20% -30%;
-  z-index: 0;
-  background-image:
-    linear-gradient(rgba(0, 240, 255, 0.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 240, 255, 0.16) 1px, transparent 1px);
-  background-size: 34px 34px;
-  transform: perspective(340px) rotateX(62deg);
-  transform-origin: top center;
-  mask-image: radial-gradient(ellipse at 50% 0%, #000 8%, transparent 74%);
-  pointer-events: none;
-}
-
-/* magenta + paint-tinted ambient underglow */
-.stage3d-underglow {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: 10px;
-  z-index: 0;
-  height: 78px;
-  border-radius: 50%;
-  background:
-    radial-gradient(closest-side, var(--stage-tint) 0%, transparent 72%),
-    radial-gradient(closest-side, rgba(255, 42, 133, 0.7) 0%, transparent 80%);
-  filter: blur(16px);
-  opacity: 0.6;
-  transition: background 0.6s ease, opacity 0.6s ease;
   pointer-events: none;
 }
 
@@ -2100,9 +2067,45 @@ svg {
   letter-spacing: 0.12em;
   line-height: 1.4;
   text-transform: uppercase;
-  white-space: nowrap;
+  overflow: hidden;
+}
+
+.stage3d-hud-label {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage3d-autorotate {
+  flex: none;
+  padding: 2px 6px;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 0;
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--cyan-hi);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: var(--clip-tag);
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.stage3d-autorotate:hover {
+  border-color: var(--cyan);
+  background: rgba(0, 240, 255, 0.18);
+  color: #fff;
+}
+
+.stage3d-autorotate.is-on {
+  border-color: var(--magenta);
+  background: rgba(255, 42, 133, 0.22);
+  color: #fff;
 }
 
 .stage3d-hud-dot {
@@ -2131,23 +2134,23 @@ svg {
   min-height: 0;
 }
 
-.stage3d-model {
+/* the WebGL viewport: drag to orbit, scroll to zoom */
+.stage3d-canvas {
   position: absolute;
   inset: 0;
-  display: block;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  background: transparent;
-  transition: opacity 0.4s ease;
-  --poster-color: transparent;
-  --progress-bar-color: var(--cyan);
-  --progress-bar-height: 2px;
-  --progress-mask: transparent;
+  cursor: grab;
+  touch-action: pan-y;
 }
 
-.stage3d-model.is-ready {
-  opacity: 1;
+.stage3d-canvas:active {
+  cursor: grabbing;
+}
+
+.stage3d-canvas canvas {
+  display: block;
+  outline: none;
 }
 
 /* camera angle presets */
@@ -2155,7 +2158,7 @@ svg {
   position: relative;
   z-index: 4;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 5px;
   padding: 7px 10px 8px;
   border-top: 1px solid rgba(0, 240, 255, 0.16);
@@ -2193,50 +2196,7 @@ svg {
   filter: drop-shadow(0 0 10px rgba(255, 42, 133, 0.45));
 }
 
-/* fallback studio: cursor-tilt parallax card with a specular sheen */
-.stage3d-tilt {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 18px 26px;
-  touch-action: pan-y;
-}
 
-.stage3d-tilt-card {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border: 1px solid rgba(0, 240, 255, 0.32);
-  transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.015);
-  transform-style: preserve-3d;
-  box-shadow:
-    0 18px 34px -18px rgba(0, 0, 0, 0.9),
-    0 0 26px -6px var(--stage-tint);
-  transition: transform 0.18s ease-out;
-}
-
-.stage3d-tilt-card .vehicle-photo img {
-  object-position: center 58%;
-  filter: brightness(0.92) contrast(1.1) saturate(1.15) hue-rotate(-6deg);
-}
-
-.stage3d-sheen {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: radial-gradient(
-    180px circle at var(--sheen-x, 50%) var(--sheen-y, 14%),
-    rgba(255, 255, 255, 0.4),
-    rgba(127, 252, 255, 0.14) 42%,
-    transparent 70%
-  );
-  mix-blend-mode: screen;
-  opacity: 0.85;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-}
 
 .summary-car-info {
   display: flex;
