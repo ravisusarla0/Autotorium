@@ -51,6 +51,31 @@ badges as parts are toggled.
 The older bundled files in `web/public/cars/` are no longer referenced by the
 UI and remain only as an offline archive.
 
+## 3D vehicle stage
+
+`CarStage3D` renders the configurator's vehicle preview (`BuildSummary`).
+
+- **With a model** — a chassis that declares `model3d` in `catalog.js` loads
+  that `.glb` into Google's `<model-viewer>` (`@google/model-viewer`) inside the
+  cyber bay frame: drag to orbit, scroll to zoom, auto-rotate, plus the
+  `FRONT 3/4` / `SIDE` / `REAR 3/4` / `TOP` camera presets. The viewer's `load`
+  event drives the body paint: every material whose name matches
+  `/body|paint|carpaint|chassis|exterior/i` is re-tinted with
+  `setBaseColorFactor` whenever the active `paintHex` changes (models with no
+  matching material name have all their materials tinted instead, so the paint
+  upgrade never silently does nothing).
+- **Without a model** — the fallback is an interactive studio card: the vehicle
+  photo tilts in 3D with the cursor (`perspective(1200px) rotateX/rotateY`), a
+  specular sheen sweeps after the pointer, and the underglow takes the active
+  paint colour. Every chassis feels three-dimensional with no asset required.
+
+`model3d` is a path under `web/public` (e.g. `/models/r34_gtr.glb`). The R34
+declares that path, but **no model file ships with the repo**, so the R34
+currently renders the fallback stage; drop a GLB at `web/public/models/` to
+switch it to the live 3D bay. Paint upgrades carry both `paintHex` (3D body and
+underglow) and `swatch` (hero glow, chips); `defaultPaintHex` on a vehicle is
+the factory colour used until a paint upgrade is selected.
+
 ## State
 
 Selected parts, active chassis, category filter and saved builds live in React
