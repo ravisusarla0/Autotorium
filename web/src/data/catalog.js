@@ -26,9 +26,10 @@ export const CATEGORIES = [
 const WM = (path) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}`
 
 // `model3d` is optional: a .glb under web/public (e.g. /models/r34_gtr.glb) is
-// loaded into the interactive 3D bay. Chassis without one fall back to the
-// cursor-tilt studio stage. `defaultPaintHex` is the factory body colour used
-// until an Exterior Paint upgrade supplies its own `paintHex`.
+// loaded into the interactive Three.js bay. Chassis without one — which is
+// every chassis today, no .glb ships with the repo — render the procedural
+// Three.js car shaped to their `type`. `defaultPaintHex` is the factory body
+// colour used until an Exterior Paint upgrade supplies its own `paintHex`.
 export const VEHICLES = [
   {
     id: 1,
@@ -41,7 +42,6 @@ export const VEHICLES = [
     code: 'R34',
     accent: '#4f7dff',
     drivetrain: 'AWD',
-    model3d: '/models/r34_gtr.glb',
     defaultPaintHex: '#2f5fa6',
   },
   {
@@ -204,6 +204,8 @@ export const PARTS = [
   { id: 27, categoryId: 101, name: 'F22C1 Spoon ITB Setup', priceModifier: 5400, imageUrl: '' },
   { id: 28, categoryId: 101, name: 'VQ35DE Twin-Turbo Kit', priceModifier: 7900, imageUrl: '' },
   { id: 29, categoryId: 101, name: '1LR-GUE Titanium Header', priceModifier: 9600, imageUrl: '' },
+  { id: 36, categoryId: 101, name: 'Ohlins Road & Track Coilovers', priceModifier: 3100, imageUrl: '' },
+  { id: 37, categoryId: 101, name: 'Brembo GT Big Brake Kit', priceModifier: 4200, imageUrl: '' },
 
   // Exterior — 102
   // `paintHex` drives the 3D stage body colour; `swatch` still tints the hero glow.
@@ -212,6 +214,7 @@ export const PARTS = [
   { id: 18, categoryId: 102, name: 'Championship White Paint', priceModifier: 2000, imageUrl: 'paint_championship_white.png', swatch: '#ededE8', paintHex: '#ededE8' },
   { id: 19, categoryId: 102, name: 'Sonic Silver Metallic Paint', priceModifier: 1800, imageUrl: 'paint_sonic_silver.png', swatch: '#b9bdc2', paintHex: '#b9bdc2' },
   { id: 20, categoryId: 102, name: 'World Rally Blue Paint', priceModifier: 2200, imageUrl: 'paint_wrc_blue.png', swatch: '#1e4fa3', paintHex: '#1e4fa3' },
+  { id: 35, categoryId: 102, name: 'Voltex GT Wing Aero Kit', priceModifier: 4200, imageUrl: '' },
 
   // Interior — 103
   { id: 8, categoryId: 103, name: 'Carbon Black Leather Interior', priceModifier: 1500, imageUrl: 'interior_black.png' },
@@ -231,7 +234,8 @@ export const PARTS = [
 
 // vehicle_compatibility: the universal set from the schema's CROSS JOIN plus the
 // per-model engine / wheel rows from section 5.
-const UNIVERSAL_PART_IDS = [5, 6, 7, 18, 19, 20, 8, 9, 21, 22]
+// 35–37 are the aero / suspension / brake upgrades the 3D stage renders.
+const UNIVERSAL_PART_IDS = [5, 6, 7, 18, 19, 20, 8, 9, 21, 22, 35, 36, 37]
 
 const MODEL_PART_IDS = {
   1: [1, 11, 25], // Skyline R34 — RB26, TE37, BBS LM

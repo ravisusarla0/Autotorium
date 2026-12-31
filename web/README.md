@@ -30,6 +30,9 @@ in `src/dao`:
   duplicate rows were resolved in favour of the clearly-mapped part ids above.
 - The S2000/350Z base prices and the prices for the extended parts 27, 28, 29 and
   34 are not defined anywhere in the repository, so reasonable values were chosen.
+- Parts 35 (aero kit), 36 (coilovers) and 37 (big brake kit) are additions that
+  give the 3D stage something to swap for aero, ride height and calipers; they
+  are universal fitment and priced by analogy with the other upgrades.
 - Universal fitment is applied to all twelve platforms.
 - `image_url` files from the schema are not present in the repo; the UI uses
   Wikimedia Commons photography referenced directly from `catalog.js` (see below).
@@ -53,28 +56,43 @@ UI and remain only as an offline archive.
 
 ## 3D vehicle stage
 
-`CarStage3D` renders the configurator's vehicle preview (`BuildSummary`).
+`CarStage3D` renders the configurator's vehicle preview (`BuildSummary`) as a
+real Three.js viewport (`three` + `@react-three/fiber` + `@react-three/drei`,
+all in `components/stage3d/`). There is no 2D photo in the stage.
 
-- **With a model** — a chassis that declares `model3d` in `catalog.js` loads
-  that `.glb` into Google's `<model-viewer>` (`@google/model-viewer`) inside the
-  cyber bay frame: drag to orbit, scroll to zoom, auto-rotate, plus the
-  `FRONT 3/4` / `SIDE` / `REAR 3/4` / `TOP` camera presets. The viewer's `load`
-  event drives the body paint: every material whose name matches
-  `/body|paint|carpaint|chassis|exterior/i` is re-tinted with
-  `setBaseColorFactor` whenever the active `paintHex` changes (models with no
-  matching material name have all their materials tinted instead, so the paint
-  upgrade never silently does nothing).
-- **Without a model** — the fallback is an interactive studio card: the vehicle
-  photo tilts in 3D with the cursor (`perspective(1200px) rotateX/rotateY`), a
-  specular sheen sweeps after the pointer, and the underglow takes the active
-  paint colour. Every chassis feels three-dimensional with no asset required.
+- **Viewport** — `StageScene` draws the cyber bay: a dark reflective floor with
+  a glowing cyan grid, cyan/magenta rim lights, a local studio environment map
+  (no network fetch), a paint-tinted underglow pool, and `OrbitControls` with
+  full 360° drag-orbit, scroll zoom (3–9.5 units), damping and an auto-rotate
+  toggle in the HUD. The `FRONT 3/4` / `SIDE` / `REAR` / `TOP` / `RESET`
+  buttons glide the camera to a preset; grabbing the car cancels the glide.
+- **Car** — a chassis that declares `model3d` in `catalog.js` loads that `.glb`
+  with `useGLTF` (body materials matching
+  `/body|paint|carpaint|chassis|exterior/i` are re-tinted; if none match, all of
+  them are, so the paint upgrade never silently does nothing). Anything that
+  fails to load falls back to the procedural car via `ModelBoundary`. **No
+  `.glb` ships with the repo**, so every chassis currently renders the
+  procedural car: `ProceduralCar` builds the body, glass, painted roof,
+  headlights, taillights, splitter, skirts, diffuser, exhaust and four wheels
+  from primitives, shaped by the vehicle's `type` (`Coupe`, `Sedan`,
+  `Hatchback`, `SUV`, `Muscle`, `Roadster`, `Supercar`).
+- **Part swaps** — `stageSpec.js` turns the selected parts into render values,
+  so the model changes as parts are toggled: paint sets the body colour
+  (`color`/`metalness`/`roughness`/clearcoat), an aero part adds the GT wing,
+  deeper splitter and skirts, a wheel part sets spoke count, rim finish and rim
+  size, an exhaust part swaps in dual titanium tips, a coilover part drops the
+  body toward the floor, and a brake part sets the caliper colour.
+  Parts are matched by name (`/wing|spoiler|aero|splitter|skirt/`,
+  `/exhaust/`, `/coilover|suspension|spring|damper/`, `/brake|caliper/`,
+  plus the wheel SKUs), so new catalog entries of those kinds work without
+  touching the scene. `Voltex GT Wing Aero Kit` (35), `Ohlins Road & Track
+  Coilovers` (36) and `Brembo GT Big Brake Kit` (37) are the universal parts
+  that exercise aero, ride height and calipers.
 
-`model3d` is a path under `web/public` (e.g. `/models/r34_gtr.glb`). The R34
-declares that path, but **no model file ships with the repo**, so the R34
-currently renders the fallback stage; drop a GLB at `web/public/models/` to
-switch it to the live 3D bay. Paint upgrades carry both `paintHex` (3D body and
-underglow) and `swatch` (hero glow, chips); `defaultPaintHex` on a vehicle is
-the factory colour used until a paint upgrade is selected.
+Paint upgrades carry both `paintHex` (3D body and underglow) and `swatch`
+(hero glow, chips); `defaultPaintHex` on a vehicle is the factory colour used
+until a paint upgrade is selected. To use a `.glb`, drop it in
+`web/public/models/` and add `model3d: '/models/<file>.glb'` to that vehicle.
 
 ## State
 

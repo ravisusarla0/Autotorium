@@ -1,161 +1,41 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import '@google/model-viewer'
-import VehiclePhoto from './VehiclePhoto'
-
-// Quick camera angles — model-viewer orbit strings ("yaw pitch radius").
-const CAMERA_PRESETS = [
-  { id: 'front', label: 'FRONT 3/4', orbit: '32deg 78deg 105%' },
-  { id: 'side', label: 'SIDE', orbit: '92deg 80deg 110%' },
-  { id: 'rear', label: 'REAR 3/4', orbit: '212deg 78deg 105%' },
-  { id: 'top', label: 'TOP', orbit: '38deg 22deg 118%' },
-]
-
-// Materials the exterior paint upgrade is allowed to re-tint.
-const BODY_MATERIAL = /body|paint|carpaint|chassis|exterior/i
-
-// How long a preset pauses the turntable so the chosen angle holds still.
-const PRESET_HOLD_MS = 3500
-
-function hexToRgb(hex) {
-  const clean = String(hex ?? '').replace('#', '').trim()
-  const full = clean.length === 3 ? clean.replace(/(.)/g, '$1$1') : clean
-  if (!/^[0-9a-f]{6}$/i.test(full)) return null
-  return [0, 2, 4].map((index) => parseInt(full.slice(index, index + 2), 16) / 255)
-}
-
-// Re-paints the model's body materials. Returns how many materials were touched.
-function paintModel(viewer, hex) {
-  const rgb = hexToRgb(hex)
-  const materials = viewer?.model?.materials
-  if (!rgb || !materials?.length) return 0
-
-  const named = materials.filter((material) => BODY_MATERIAL.test(material.name ?? ''))
-  // Unnamed/oddly named models would otherwise ignore the paint upgrade entirely.
-  const targets = named.length > 0 ? named : materials
-
-  targets.forEach((material) => {
-    const pbr = material.pbrMetallicRoughness
-    if (!pbr) return
-    if (typeof pbr.setBaseColorFactor === 'function') {
-      pbr.setBaseColorFactor([rgb[0], rgb[1], rgb[2], 1])
-    } else {
-      pbr.color?.setRGB?.(rgb[0], rgb[1], rgb[2])
-    }
-  })
-
-  return targets.length
-}
+import { useEffect, useMemo, useState } from 'react'
+import { Canvas } from '@react-three/fiber'
+import StageScene from './stage3d/StageScene'
+import { CAMERA_PRESETS, DEFAULT_PRESET_ID, getCameraPreset } from './stage3d/cameraPresets'
+import { getStageSpec } from './stage3d/stageSpec'
 
 /**
  * Cyberpunk bay stage for a vehicle.
  *
- * With `vehicle.model3d` it renders Google's <model-viewer> with camera
- * controls, auto-rotate and live body-paint tinting. Without one — or when the
- * model file is missing — it renders an interactive cursor-tilt studio card, so
- * every chassis feels three-dimensional.
+ * A real Three.js showroom: drag to orbit 360°, scroll to zoom, auto-rotate
+ * toggle, and camera presets. The car is the chassis' `.glb` when the catalog
+ * declares one, otherwise a procedural Three.js model shaped to the vehicle's
+ * `type`. Selected parts drive the scene through `getStageSpec`, so paint,
+ * aero, wheels, exhaust, ride height and brake calipers change live.
  */
-export default function CarStage3D({ vehicle, activePaintHex, children }) {
-  const viewerRef = useRef(null)
-  const cardRef = useRef(null)
-  const holdTimer = useRef(null)
-  const [modelState, setModelState] = useState('idle') // idle | loading | ready | error
-  const [activePreset, setActivePreset] = useState(CAMERA_PRESETS[0].id)
+export default function CarStage3D({ vehicle, activePaintHex, selectedParts = [], children }) {
+  const [presetId, setPresetId] = useState(DEFAULT_PRESET_ID)
+  const [autoRotate, setAutoRotate] = useState(true)
 
-  const modelUrl = vehicle?.model3d ?? null
-  const tint = useMemo(
-    () => activePaintHex || vehicle?.defaultPaintHex || vehicle?.accent || '#00f0ff',
-    [activePaintHex, vehicle?.accent, vehicle?.defaultPaintHex],
-  )
-  const hasModel = Boolean(modelUrl) && modelState !== 'error'
-  const showModel = hasModel && modelState === 'ready'
-
-  // A different chassis (or model file) rolls onto the stage: reset the viewer.
-  useEffect(() => {
-    setModelState(modelUrl ? 'loading' : 'idle')
-    setActivePreset(CAMERA_PRESETS[0].id)
-  }, [modelUrl, vehicle?.id])
-
-  useEffect(() => {
-    const viewer = viewerRef.current
-    if (!viewer || !hasModel) return undefined
-
-    const handleLoad = () => setModelState('ready')
-    const handleError = () => setModelState('error')
-
-    viewer.addEventListener('load', handleLoad)
-    viewer.addEventListener('error', handleError)
-    if (viewer.loaded) setModelState('ready')
-
-    return () => {
-      viewer.removeEventListener('load', handleLoad)
-      viewer.removeEventListener('error', handleError)
-    }
-  }, [hasModel, modelUrl, vehicle?.id])
-
-  // Keep the body colour in step with the paint upgrade, on load and on change.
-  useEffect(() => {
-    if (modelState !== 'ready') return
-    paintModel(viewerRef.current, tint)
-  }, [modelState, tint])
-
-  useEffect(
-    () => () => {
-      window.clearTimeout(holdTimer.current)
-    },
-    [],
+  const spec = useMemo(
+    () => getStageSpec(selectedParts, vehicle, activePaintHex),
+    [selectedParts, vehicle, activePaintHex],
   )
 
-  const handlePreset = useCallback((preset) => {
-    setActivePreset(preset.id)
-    const viewer = viewerRef.current
-    if (!viewer) return
+  // A different chassis rolls onto the stage: reset the camera framing.
+  useEffect(() => {
+    setPresetId(DEFAULT_PRESET_ID)
+  }, [vehicle?.id])
 
-    // Glide to the new angle, holding the turntable still for a moment.
-    viewer.interpolationDecay = 120
-    viewer.cameraOrbit = preset.orbit
-    viewer.autoRotate = false
-    window.clearTimeout(holdTimer.current)
-    holdTimer.current = window.setTimeout(() => {
-      if (viewerRef.current) viewerRef.current.autoRotate = true
-    }, PRESET_HOLD_MS)
-  }, [])
-
-  // Fallback stage: parallax tilt + specular sheen that tracks the cursor.
-  const handleTilt = useCallback((event) => {
-    const card = cardRef.current
-    if (!card) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    if (!rect.width || !rect.height) return
-    const x = (event.clientX - rect.left) / rect.width
-    const y = (event.clientY - rect.top) / rect.height
-    card.style.setProperty('--tilt-x', `${((0.5 - y) * 13).toFixed(2)}deg`)
-    card.style.setProperty('--tilt-y', `${((x - 0.5) * 17).toFixed(2)}deg`)
-    card.style.setProperty('--sheen-x', `${(x * 100).toFixed(1)}%`)
-    card.style.setProperty('--sheen-y', `${(y * 100).toFixed(1)}%`)
-  }, [])
-
-  const resetTilt = useCallback(() => {
-    const card = cardRef.current
-    if (!card) return
-    card.style.setProperty('--tilt-x', '0deg')
-    card.style.setProperty('--tilt-y', '0deg')
-    card.style.setProperty('--sheen-x', '50%')
-    card.style.setProperty('--sheen-y', '14%')
-  }, [])
-
-  const hud = hasModel
-    ? '3D BAY // DRAG TO ORBIT • SCROLL TO ZOOM'
-    : '3D STUDIO // MOVE TO TILT • PAINT LIVE'
+  const startPosition = getCameraPreset(DEFAULT_PRESET_ID).position
 
   return (
     <div
       className="stage3d"
-      data-stage={hasModel ? 'model' : 'tilt'}
-      data-model-state={modelState}
-      style={{ '--stage-tint': tint }}
+      data-stage={vehicle?.model3d ? 'gltf' : 'procedural'}
+      data-vehicle-type={vehicle?.type ?? 'Coupe'}
+      style={{ '--stage-tint': spec.bodyHex }}
     >
-      <div className="stage3d-grid" aria-hidden="true" />
-      <div className="stage3d-underglow" aria-hidden="true" />
       <div className="stage3d-frame" aria-hidden="true">
         <i />
         <i />
@@ -165,62 +45,52 @@ export default function CarStage3D({ vehicle, activePaintHex, children }) {
 
       <p className="stage3d-hud">
         <span className="stage3d-hud-dot" aria-hidden="true" />
-        {hud}
+        <span className="stage3d-hud-label">360 BAY // DRAG TO ORBIT • SCROLL TO ZOOM</span>
+        <button
+          type="button"
+          className={`stage3d-autorotate${autoRotate ? ' is-on' : ''}`}
+          aria-pressed={autoRotate}
+          onClick={() => setAutoRotate((on) => !on)}
+          data-stage-autorotate
+        >
+          AUTO {autoRotate ? 'ON' : 'OFF'}
+        </button>
       </p>
 
       <div className="stage3d-body">
-        {hasModel && (
-          <model-viewer
-            ref={viewerRef}
-            className={`stage3d-model${showModel ? ' is-ready' : ''}`}
-            src={modelUrl}
-            alt={`${vehicle.name} interactive 3D model`}
-            camera-controls
-            auto-rotate
-            auto-rotate-delay="1200"
-            shadow-intensity="1.2"
-            exposure="1.05"
-            environment-image="neutral"
-            camera-orbit={CAMERA_PRESETS[0].orbit}
-            touch-action="pan-y"
-            loading="lazy"
-            data-stage-model={vehicle.id}
+        <Canvas
+          className="stage3d-canvas"
+          data-stage-canvas
+          shadows
+          dpr={[1, 1.8]}
+          camera={{ position: startPosition, fov: 32 }}
+          gl={{ antialias: true, alpha: true }}
+        >
+          <StageScene
+            vehicle={vehicle}
+            spec={spec}
+            presetId={presetId}
+            autoRotate={autoRotate}
           />
-        )}
-
-        {!showModel && (
-          <div
-            className="stage3d-tilt"
-            onPointerMove={handleTilt}
-            onPointerLeave={resetTilt}
-            onPointerCancel={resetTilt}
-          >
-            <div className="stage3d-tilt-card" ref={cardRef}>
-              <VehiclePhoto vehicle={vehicle} eager />
-              <span className="stage3d-sheen" aria-hidden="true" />
-            </div>
-          </div>
-        )}
+        </Canvas>
 
         {children}
       </div>
 
-      {hasModel && (
-        <div className="stage3d-presets" role="group" aria-label="Camera angles">
-          {CAMERA_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              className={`stage3d-preset${activePreset === preset.id ? ' is-active' : ''}`}
-              aria-pressed={activePreset === preset.id}
-              onClick={() => handlePreset(preset)}
-              data-camera-preset={preset.id}
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="stage3d-presets" role="group" aria-label="Camera angles">
+        {CAMERA_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            className={`stage3d-preset${presetId === preset.id ? ' is-active' : ''}`}
+            aria-pressed={presetId === preset.id}
+            onClick={() => setPresetId(preset.id)}
+            data-camera-preset={preset.id}
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
