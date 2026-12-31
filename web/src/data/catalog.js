@@ -25,6 +25,10 @@ export const CATEGORIES = [
 // primary shot, `photoFallback` a second Commons file used if the first fails.
 const WM = (path) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}`
 
+// `model3d` is optional: a .glb under web/public (e.g. /models/r34_gtr.glb) is
+// loaded into the interactive 3D bay. Chassis without one fall back to the
+// cursor-tilt studio stage. `defaultPaintHex` is the factory body colour used
+// until an Exterior Paint upgrade supplies its own `paintHex`.
 export const VEHICLES = [
   {
     id: 1,
@@ -37,6 +41,8 @@ export const VEHICLES = [
     code: 'R34',
     accent: '#4f7dff',
     drivetrain: 'AWD',
+    model3d: '/models/r34_gtr.glb',
+    defaultPaintHex: '#2f5fa6',
   },
   {
     id: 2,
@@ -49,6 +55,7 @@ export const VEHICLES = [
     code: 'A80',
     accent: '#ff4d2e',
     drivetrain: 'RWD',
+    defaultPaintHex: '#c9302c',
   },
   {
     id: 3,
@@ -61,6 +68,7 @@ export const VEHICLES = [
     code: 'EK9',
     accent: '#ffd166',
     drivetrain: 'FWD',
+    defaultPaintHex: '#e8e6df',
   },
   {
     id: 4,
@@ -73,6 +81,7 @@ export const VEHICLES = [
     code: 'GC8',
     accent: '#2f6bff',
     drivetrain: 'AWD',
+    defaultPaintHex: '#1e4fa3',
   },
   {
     id: 5,
@@ -85,6 +94,7 @@ export const VEHICLES = [
     code: 'FD3S',
     accent: '#e2361f',
     drivetrain: 'RWD',
+    defaultPaintHex: '#c62f1f',
   },
   {
     id: 6,
@@ -97,6 +107,7 @@ export const VEHICLES = [
     code: 'CT9A',
     accent: '#ff3b30',
     drivetrain: 'AWD',
+    defaultPaintHex: '#8f9aa6',
   },
   {
     id: 7,
@@ -109,6 +120,7 @@ export const VEHICLES = [
     code: 'S15',
     accent: '#a78bfa',
     drivetrain: 'RWD',
+    defaultPaintHex: '#cfd8e3',
   },
   {
     id: 8,
@@ -121,6 +133,7 @@ export const VEHICLES = [
     code: 'NA1',
     accent: '#ff4d4d',
     drivetrain: 'RWD',
+    defaultPaintHex: '#c8102e',
   },
   {
     id: 9,
@@ -133,6 +146,7 @@ export const VEHICLES = [
     code: 'AE86',
     accent: '#dfe3e8',
     drivetrain: 'RWD',
+    defaultPaintHex: '#dfe3e8',
   },
   {
     id: 10,
@@ -145,6 +159,7 @@ export const VEHICLES = [
     code: 'AP2',
     accent: '#ffc94d',
     drivetrain: 'RWD',
+    defaultPaintHex: '#eef1f4',
   },
   {
     id: 11,
@@ -157,6 +172,7 @@ export const VEHICLES = [
     code: 'Z33',
     accent: '#ff7a1a',
     drivetrain: 'RWD',
+    defaultPaintHex: '#e2681c',
   },
   {
     id: 12,
@@ -169,6 +185,7 @@ export const VEHICLES = [
     code: 'LFA',
     accent: '#e6e9ef',
     drivetrain: 'RWD',
+    defaultPaintHex: '#e6e9ef',
   },
 ]
 
@@ -189,11 +206,12 @@ export const PARTS = [
   { id: 29, categoryId: 101, name: '1LR-GUE Titanium Header', priceModifier: 9600, imageUrl: '' },
 
   // Exterior — 102
-  { id: 6, categoryId: 102, name: 'Bayside Blue Paint', priceModifier: 2500, imageUrl: 'paint_bayside_blue.png', swatch: '#2f5fa6' },
-  { id: 7, categoryId: 102, name: 'Midnight Purple III Paint', priceModifier: 4500, imageUrl: 'paint_midnight_purple.png', swatch: '#4b2e63' },
-  { id: 18, categoryId: 102, name: 'Championship White Paint', priceModifier: 2000, imageUrl: 'paint_championship_white.png', swatch: '#ededE8' },
-  { id: 19, categoryId: 102, name: 'Sonic Silver Metallic Paint', priceModifier: 1800, imageUrl: 'paint_sonic_silver.png', swatch: '#b9bdc2' },
-  { id: 20, categoryId: 102, name: 'World Rally Blue Paint', priceModifier: 2200, imageUrl: 'paint_wrc_blue.png', swatch: '#1e4fa3' },
+  // `paintHex` drives the 3D stage body colour; `swatch` still tints the hero glow.
+  { id: 6, categoryId: 102, name: 'Bayside Blue Paint', priceModifier: 2500, imageUrl: 'paint_bayside_blue.png', swatch: '#2f5fa6', paintHex: '#2f5fa6' },
+  { id: 7, categoryId: 102, name: 'Midnight Purple III Paint', priceModifier: 4500, imageUrl: 'paint_midnight_purple.png', swatch: '#4b2e63', paintHex: '#4b2e63' },
+  { id: 18, categoryId: 102, name: 'Championship White Paint', priceModifier: 2000, imageUrl: 'paint_championship_white.png', swatch: '#ededE8', paintHex: '#ededE8' },
+  { id: 19, categoryId: 102, name: 'Sonic Silver Metallic Paint', priceModifier: 1800, imageUrl: 'paint_sonic_silver.png', swatch: '#b9bdc2', paintHex: '#b9bdc2' },
+  { id: 20, categoryId: 102, name: 'World Rally Blue Paint', priceModifier: 2200, imageUrl: 'paint_wrc_blue.png', swatch: '#1e4fa3', paintHex: '#1e4fa3' },
 
   // Interior — 103
   { id: 8, categoryId: 103, name: 'Carbon Black Leather Interior', priceModifier: 1500, imageUrl: 'interior_black.png' },
